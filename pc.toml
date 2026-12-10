@@ -1,0 +1,19 @@
+[project]
+name = "pc_artifact_vault"
+version = "2.0.0"
+description = "Artifactory-style Release & Installer Download Portal for Afrihost cPanel shared hosting"
+layer = "L1"
+license_posture = "osi-permissive"
+spdx_license = "MIT"
+
+[requirements]
+php = ">=8.2"
+python = ">=3.8"
+
+[deployment]
+target = "afrihost-cpanel"
+php_extensions = []
+cdn = false
+google_fonts = false
+telemetry = false
+unicode_dashes = false

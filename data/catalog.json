@@ -1,0 +1,139 @@
+[
+    {
+        "id": "meshpit-apk-1.2.3",
+        "app": "The Mesh Pit",
+        "version": "1.2.3",
+        "channel": "stable",
+        "platform": "android",
+        "format": "apk",
+        "filename": "meshpit-1.2.3.apk",
+        "size": 42512384,
+        "sha256": "a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0",
+        "devices": [
+            "SM-S918",
+            "SM-S938",
+            "SM-G998"
+        ],
+        "notes": "Stable release with bug fixes and performance improvements.\n- Fixed mesh sync latency on Samsung S23/S24 series\n- Improved battery optimization for background scanning\n- Updated Material 3 components",
+        "downloads": 1247,
+        "created_at": 1795557571,
+        "updated_at": 1795557571
+    },
+    {
+        "id": "meshpit-appimage-1.2.3",
+        "app": "The Mesh Pit",
+        "version": "1.2.3",
+        "channel": "stable",
+        "platform": "linux",
+        "format": "appimage",
+        "filename": "meshpit-1.2.3-x86_64.AppImage",
+        "size": 68214528,
+        "sha256": "b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef01",
+        "devices": [
+            "x86_64",
+            "amd64"
+        ],
+        "notes": "Linux AppImage build matching 1.2.3 stable.\n- Bundled Qt 6.6 runtime\n- Wayland and X11 compatible\n- No installation required, just chmod +x and run",
+        "downloads": 892,
+        "created_at": 1795557571,
+        "updated_at": 1795557571
+    },
+    {
+        "id": "apexview-apk-2.0.0-beta.2",
+        "app": "Apex View",
+        "version": "2.0.0-beta.2",
+        "channel": "beta",
+        "platform": "android",
+        "format": "apk",
+        "filename": "apexview-2.0.0-beta.2.apk",
+        "size": 38912768,
+        "sha256": "c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef012",
+        "devices": [
+            "SM-S918",
+            "SM-S938",
+            "pixel-8-pro"
+        ],
+        "notes": "Beta 2 of the 2.0 redesign.\n- New dashboard with real-time analytics\n- Dark mode improvements\n- Experimental AR viewport (enable in settings)\n- Known issue: export to PDF may crash on Android 13",
+        "downloads": 341,
+        "created_at": 1796507971,
+        "updated_at": 1796680771
+    },
+    {
+        "id": "budgetapp-apk-1.5.1",
+        "app": "Budget App",
+        "version": "1.5.1",
+        "channel": "stable",
+        "platform": "android",
+        "format": "apk",
+        "filename": "budgetapp-1.5.1.apk",
+        "size": 12345678,
+        "sha256": "d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0123",
+        "devices": [
+            "SM-S918",
+            "SM-S938",
+            "SM-A546",
+            "SM-A346"
+        ],
+        "notes": "Maintenance release.\n- Fixed CSV import for European number formats\n- Added category icons for 20 new categories\n- Improved backup/restore reliability",
+        "downloads": 2156,
+        "created_at": 1794175171,
+        "updated_at": 1796335171
+    },
+    {
+        "id": "cordon-flatpak-0.9.4",
+        "app": "Cordon",
+        "version": "0.9.4",
+        "channel": "nightly",
+        "platform": "linux",
+        "format": "flatpak",
+        "filename": "cordon-0.9.4-nightly.flatpak",
+        "size": 156789012,
+        "sha256": "e5f67890123456789abcdef0123456789abcdef0123456789abcdef01234",
+        "devices": [
+            "x86_64",
+            "aarch64"
+        ],
+        "notes": "Nightly Flatpak build from main branch.\n- Sandboxed filesystem access via portals\n- Auto-updates via Flathub (when published)\n- Includes latest libadwaita and GTK 4.12\n- This is a nightly build -- expect instability",
+        "downloads": 128,
+        "created_at": 1796680771,
+        "updated_at": 1796680771
+    },
+    {
+        "id": "pycentric-cli-win-3.1.0",
+        "app": "PyCentric CLI",
+        "version": "3.1.0",
+        "channel": "stable",
+        "platform": "windows",
+        "format": "exe",
+        "filename": "pycentric-cli-3.1.0-windows-x64.exe",
+        "size": 24576890,
+        "sha256": "f67890123456789abcdef0123456789abcdef0123456789abcdef01234567",
+        "devices": [
+            "x64",
+            "arm64"
+        ],
+        "notes": "Windows installer for PyCentric CLI 3.1.0.\n- Signed with PyCentric code signing certificate\n- Includes Python 3.12 embedded runtime\n- Adds 'pycentric' to PATH on install\n- Supports Windows 10 1809+ and Windows 11",
+        "downloads": 4321,
+        "created_at": 1794952771,
+        "updated_at": 1796162371
+    },
+    {
+        "id": "pycentric-cli-macos-3.1.0",
+        "app": "PyCentric CLI",
+        "version": "3.1.0",
+        "channel": "stable",
+        "platform": "macos",
+        "format": "dmg",
+        "filename": "pycentric-cli-3.1.0-macos-universal.dmg",
+        "size": 28912345,
+        "sha256": "7890123456789abcdef0123456789abcdef0123456789abcdef0123456789ab",
+        "devices": [
+            "apple-silicon",
+            "intel-x64"
+        ],
+        "notes": "macOS Universal DMG for PyCentric CLI 3.1.0.\n- Notarized by Apple (Gatekeeper friendly)\n- Universal binary: runs natively on Apple Silicon and Intel\n- Includes Python 3.12 framework\n- Drag to Applications to install\n- Supports macOS 12 Monterey+",
+        "downloads": 2876,
+        "created_at": 1794952771,
+        "updated_at": 1796162371
+    }
+]

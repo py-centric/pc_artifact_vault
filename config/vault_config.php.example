@@ -1,0 +1,57 @@
+<?php
+/**
+ * pc_artifact_vault Configuration
+ * Copy to vault_config.php and customize.
+ */
+
+return [
+    /**
+     * Admin authentication token.
+     * Generate with: php -r "echo bin2hex(random_bytes(32));"
+     * Used for Bearer token and X-Vault-Token header verification.
+     */
+    'admin_token' => 'CHANGE_ME_TO_SECURE_RANDOM_TOKEN',
+
+    /**
+     * Absolute path to artifact storage directory.
+     * Must be writable by PHP-FPM user.
+     */
+    'storage_path' => __DIR__ . '/../storage',
+
+    /**
+     * Absolute path to catalog JSON file.
+     * Must be writable by PHP-FPM user.
+     */
+    'catalog_path' => __DIR__ . '/../data/catalog.json',
+
+    /**
+     * Temporary directory for chunked upload assembly.
+     * Must be writable by PHP-FPM user.
+     */
+    'upload_tmp_path' => __DIR__ . '/../uploads_tmp',
+
+    /**
+     * Maximum chunk size in bytes (default 5 MB).
+     * Keep under Afrihost upload_max_filesize / post_max_size.
+     */
+    'max_chunk_size' => 5 * 1024 * 1024,
+
+    /**
+     * Allowed installer formats.
+     * Do not modify unless you update ArtifactSpec validation.
+     */
+    'allowed_formats' => [
+        'apk', 'aab', 'appimage', 'flatpak', 'deb', 'rpm',
+        'exe', 'msi', 'dmg', 'pkg', 'zip', 'tar.gz'
+    ],
+
+    /**
+     * Allowed platforms.
+     */
+    'allowed_platforms' => ['android', 'linux', 'windows', 'macos', 'archive'],
+
+    /**
+     * Allowed release channels.
+     */
+    'allowed_channels' => ['stable', 'beta', 'nightly'],
+];

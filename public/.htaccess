@@ -1,0 +1,156 @@
+# pc_artifact_vault -- Afrihost cPanel .htaccess
+# Security headers, PHP execution control, clean routing, streaming downloads
+
+# Disable directory listing
+Options -Indexes
+
+# Follow symlinks (required for some hosting setups)
+Options +FollowSymLinks
+
+# ============================================================
+# SECURITY HEADERS
+# ============================================================
+<IfModule mod_headers.c>
+    # Content Security Policy -- zero external resources
+    Header always set Content-Security-Policy \
+        "default-src 'self'; \
+         script-src 'self' 'unsafe-inline'; \
+         style-src 'self' 'unsafe-inline'; \
+         img-src 'self' data:; \
+         font-src 'self'; \
+         connect-src 'self'; \
+         frame-ancestors 'none'; \
+         base-uri 'self'; \
+         form-action 'self'"
+
+    # HTTP Strict Transport Security (1 year, include subdomains, preload)
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+    # Prevent MIME type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Clickjacking protection
+    Header always set X-Frame-Options "DENY"
+
+    # XSS protection (legacy but harmless)
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Referrer policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions policy (restrict browser features)
+    Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+
+    # Remove server signature
+    Header always unset Server
+    Header always unset X-Powered-By
+</IfModule>
+
+# ============================================================
+# DISABLE PHP EXECUTION IN STORAGE DIRECTORY
+# ============================================================
+<Directory "storage">
+    <IfModule mod_php.c>
+        php_flag engine off
+    </IfModule>
+    <IfModule mod_fcgid.c>
+        <FilesMatch "\.php$">
+            SetHandler default-handler
+        </FilesMatch>
+    </IfModule>
+    <IfModule mod_proxy_fcgi.c>
+        <FilesMatch "\.php$">
+            SetHandler default-handler
+        </FilesMatch>
+    </IfModule>
+    # Fallback for any handler
+    <FilesMatch "\.ph(p[0-9]?|tml)$">
+        SetHandler default-handler
+        ForceType text/plain
+    </FilesMatch>
+</Directory>
+
+<Directory "uploads_tmp">
+    <IfModule mod_php.c>
+        php_flag engine off
+    </IfModule>
+    <IfModule mod_fcgid.c>
+        <FilesMatch "\.php$">
+            SetHandler default-handler
+        </FilesMatch>
+    </IfModule>
+    <IfModule mod_proxy_fcgi.c>
+        <FilesMatch "\.php$">
+            SetHandler default-handler
+        </FilesMatch>
+    </IfModule>
+    <FilesMatch "\.ph(p[0-9]?|tml)$">
+        SetHandler default-handler
+        ForceType text/plain
+    </FilesMatch>
+</Directory>
+
+# ============================================================
+# CLEAN ROUTING TO index.php
+# ============================================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # If installed in subdirectory, set RewriteBase
+    # RewriteBase /
+
+    # Handle API and download routes
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# ============================================================
+# STREAMING DOWNLOADS -- RANGE HEADER SUPPORT
+# ============================================================
+<IfModule mod_headers.c>
+    # Allow Range requests for resumable downloads
+    Header always set Accept-Ranges "bytes"
+</IfModule>
+
+# ============================================================
+# MIME TYPES FOR INSTALLER FORMATS
+# ============================================================
+<IfModule mod_mime.c>
+    AddType application/vnd.android.package-archive .apk
+    AddType application/x-authorware-bin .aab
+    AddType application/x-executable .appimage
+    AddType application/x-flatpak .flatpak
+    AddType application/vnd.debian.binary-package .deb
+    AddType application/x-rpm .rpm
+    AddType application/x-msdownload .exe
+    AddType application/x-msi .msi
+    AddType application/x-apple-diskimage .dmg
+    AddType application/x-newton-compatible-pkg .pkg
+    AddType application/zip .zip
+    AddType application/gzip .tar.gz
+</IfModule>
+
+# ============================================================
+# COMPRESSION (optional, for HTML/CSS/JS)
+# ============================================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+# ============================================================
+# CACHING FOR STATIC ASSETS (if any)
+# ============================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+</IfModule>
+
+# ============================================================
+# ERROR DOCUMENTS
+# ============================================================
+ErrorDocument 404 /index.php
+ErrorDocument 403 /index.php
+ErrorDocument 500 /index.php
