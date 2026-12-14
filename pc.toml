@@ -1,4 +1,5 @@
 [project]
+engagement_tier = "internal"
 name = "pc_artifact_vault"
 version = "2.0.0"
 description = "Artifactory-style Release & Installer Download Portal for Afrihost cPanel shared hosting"
