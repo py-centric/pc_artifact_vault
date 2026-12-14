@@ -1,0 +1,13 @@
+target/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.dart_tool/
+build/
+.env
+.env.*
+!.env.example
+*.log

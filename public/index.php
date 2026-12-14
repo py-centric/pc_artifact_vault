@@ -448,7 +448,6 @@ function e(string $s): string
     <meta name="description" content="pc_artifact_vault -- Executive Release & Installer Download Portal">
     <meta name="theme-color" content="#7C3AED">
     <title>pc_artifact_vault -- Release Portal</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <style>
 /* ============================================================
    EXECUTIVE ZERO-CDN THEME SYSTEM

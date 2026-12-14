@@ -1,0 +1,43 @@
+# === pc_artifact_vault Security Headers & Routing ===
+# HostAfrica DirectAdmin / Apache 2.4 PHP 8.2+ ready
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'"
+    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+    Header set X-Permitted-Cross-Domain-Policies "none"
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+# HostAfrica DirectAdmin PHP 8.2 handler note:
+# Select PHP_VER 82 or higher in DirectAdmin -> Domain Setup -> PHP Version Selector.
+
+# Fail-closed error handling (do not leak stack traces or paths)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag display_startup_errors Off
+    php_flag log_errors On
+</IfModule>
+
+# Block direct HTTP access to sensitive dotfiles and metadata
+<FilesMatch "^\.(git|htaccess|htpasswd|env)">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(pc\.toml|LICENSE|README\.md|SECURITY\.md|CONTRIBUTING\.md|CODE_OF_CONDUCT\.md|CHANGELOG\.md)$">
+    Require all denied
+</FilesMatch>
+
+# Route public traffic to public/index.php while blocking internal dirs
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|data|deploy|scripts|src|storage|tests|uploads_tmp)(/|$) - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>

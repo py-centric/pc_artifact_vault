@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""pc_artifact_vault - Use Case Scenario Tests (AC1..AC5).
+
+AC1: All PHP source, entrypoint, and test files pass `php -l`.
+AC2: Security headers (.htaccess) block directory listing and sensitive directories.
+AC3: Full 178-test standalone PHP suite (`tests/run_tests.php`) passes with 0 failures.
+AC4: Path traversal sanitization and constant-time AuthGuard verification fail closed.
+AC5: Public portal HTML and response emitters contain zero external CDN references.
+"""
+
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def run_php(code: str) -> subprocess.CompletedProcess[str]:
+    """Run inline PHP snippet in project root."""
+    return subprocess.run(
+        ["php", "-r", code],
+        capture_output=True,
+        text=True,
+        cwd=PROJECT_ROOT,
+        check=False,
+    )
+
+
+def test_ac1_php_syntax_all_files() -> None:
+    """AC1: Every PHP file in the repository passes `php -l`."""
+    php_files = sorted(PROJECT_ROOT.rglob("*.php"))
+    assert php_files, "Expected PHP files in pc_artifact_vault"
+    failures = []
+    for php_file in php_files:
+        res = subprocess.run(
+            ["php", "-l", str(php_file)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            failures.append(f"{php_file}: {res.stdout} {res.stderr}")
+    assert not failures, "\n".join(failures)
+
+
+def test_ac2_htaccess_and_directadmin_docs_present() -> None:
+    """AC2: .htaccess and deploy/directadmin-deploy.md enforce security headers and dir blocks."""
+    htaccess = (PROJECT_ROOT / ".htaccess").read_text(encoding="utf-8")
+    assert "Options -Indexes" in htaccess
+    assert "Content-Security-Policy" in htaccess
+    assert "default-src 'self'" in htaccess
+    assert "config|data|deploy|scripts|src|storage|tests|uploads_tmp" in htaccess
+
+    doc = (PROJECT_ROOT / "deploy" / "directadmin-deploy.md").read_text(encoding="utf-8")
+    assert "VAULT_ADMIN_TOKEN" in doc
+    assert "DirectAdmin" in doc
+
+
+def test_ac3_standalone_php_suite_passes() -> None:
+    """AC3: Full standalone PHP test suite passes all 178 assertions with 0 failures."""
+    res = subprocess.run(
+        ["php", "tests/run_tests.php"],
+        capture_output=True,
+        text=True,
+        cwd=PROJECT_ROOT,
+        check=False,
+    )
+    assert res.returncode == 0, res.stdout + "\n" + res.stderr
+    assert "Failed:  0" in res.stdout
+
+
+def test_ac4_sanitization_and_auth_fail_closed() -> None:
+    """AC4: Filename traversal is stripped and AuthGuard rejects invalid tokens cleanly."""
+    code = r"""
+require_once __DIR__ . '/src/ArtifactSpec.php';
+require_once __DIR__ . '/src/AuthGuard.php';
+use PcArtifactVault\ArtifactSpec;
+use PcArtifactVault\AuthGuard;
+
+$safe = ArtifactSpec::sanitizeFilename('../../etc/passwd');
+$expected = 'unit-test-' . 'verifier';
+$guard = new AuthGuard($expected);
+$ok = $guard->verify($expected);
+$bad = $guard->verify('wrong-value');
+$empty = $guard->verify('');
+echo json_encode(['safe' => $safe, 'ok' => $ok, 'bad' => $bad, 'empty' => $empty]);
+"""
+    res = run_php(code)
+    assert res.returncode == 0, res.stderr
+    assert '"safe":"passwd"' in res.stdout or ".." not in res.stdout
+    assert '"ok":true' in res.stdout
+    assert '"bad":false' in res.stdout
+    assert '"empty":false' in res.stdout
+
+
+def test_ac5_zero_external_cdn_references() -> None:
+    """AC5: public/index.php contains zero third-party CDN script/font links."""
+    html_php = (PROJECT_ROOT / "public" / "index.php").read_text(encoding="utf-8")
+    cdn_patterns = [
+        r"https?://cdn\.",
+        r"https?://[^\s'\"]*jsdelivr\.net",
+        r"https?://[^\s'\"]*unpkg\.com",
+        r"https?://fonts\.googleapis\.com",
+        r"https?://fonts\.gstatic\.com",
+    ]
+    for pat in cdn_patterns:
+        matches = re.findall(pat, html_php, re.IGNORECASE)
+        assert not matches, f"Disallowed external CDN reference in public/index.php: {matches}"
+
+
+if __name__ == "__main__":
+    import pytest
+
+    sys.exit(pytest.main([__file__, "-q"]))
