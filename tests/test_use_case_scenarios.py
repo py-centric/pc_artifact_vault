@@ -109,6 +109,109 @@ def test_ac5_zero_external_cdn_references() -> None:
         assert not matches, f"Disallowed external CDN reference in public/index.php: {matches}"
 
 
+def test_ac6_admin_auth_fail_closed_and_bulk_upload(tmp_path: Path) -> None:
+    """AC6: Bulk upload fails closed (401) without valid admin token and accepts apk+AppImage+flatpak with valid token."""
+    import json
+    import os
+    import socket
+    import time
+    import urllib.error
+    import urllib.request
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+
+    env = os.environ.copy()
+    env["VAULT_ADMIN_TOKEN"] = "pytest-vault-secret-2026"
+    proc = subprocess.Popen(
+        ["php", "-S", f"127.0.0.1:{port}", "-t", str(PROJECT_ROOT / "public")],
+        cwd=PROJECT_ROOT,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    created_ids: list[str] = []
+    try:
+        base = f"http://127.0.0.1:{port}"
+        for _ in range(30):
+            try:
+                with urllib.request.urlopen(f"{base}/api/artifacts", timeout=1) as resp:
+                    if resp.status == 200:
+                        break
+            except Exception:
+                time.sleep(0.1)
+
+        # Unauthenticated bulk upload -> 401
+        req_unauth = urllib.request.Request(f"{base}/api/artifacts/bulk-upload", data=b"", method="POST")
+        try:
+            urllib.request.urlopen(req_unauth, timeout=5)
+            raise AssertionError("Expected 401 for unauthenticated bulk upload")
+        except urllib.error.HTTPError as err:
+            assert err.code == 401
+
+        # Verify endpoint
+        req_auth = urllib.request.Request(
+            f"{base}/api/auth/verify",
+            data=json.dumps({"token": "pytest-vault-secret-2026"}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req_auth, timeout=5) as r:
+            assert r.status == 200
+            assert json.loads(r.read().decode())["authenticated"] is True
+
+        # Multipart bulk upload (apk + AppImage + flatpak)
+        boundary = "----PyCentricVaultBoundary"
+        files = [
+            ("bulk-app-0.9.9.apk", b"PK\x03\x04apk-bytes"),
+            ("bulk-app-0.9.9-x86_64.AppImage", b"\x7fELFappimage-bytes"),
+            ("bulk-app-0.9.9.flatpak", b"flatpak-archive-bytes"),
+        ]
+        parts: list[bytes] = []
+        for k, v in [("app", "bulk-suite"), ("version", "0.9.9"), ("channel", "beta")]:
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+            )
+        for fname, payload in files:
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"files[]\"; filename=\"{fname}\"\r\n"
+                f"Content-Type: application/octet-stream\r\n\r\n".encode()
+                + payload
+                + b"\r\n"
+            )
+        parts.append(f"--{boundary}--\r\n".encode())
+        body = b"".join(parts)
+        req_bulk = urllib.request.Request(
+            f"{base}/api/artifacts/bulk-upload",
+            data=body,
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "X-Vault-Token": "pytest-vault-secret-2026",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req_bulk, timeout=10) as r:
+            assert r.status == 201
+            payload_json = json.loads(r.read().decode())
+            assert payload_json["created_count"] == 3
+            assert [a["format"] for a in payload_json["created"]] == ["apk", "appimage", "flatpak"]
+            created_ids = [a["id"] for a in payload_json["created"]]
+    finally:
+        for cid in created_ids:
+            try:
+                req_del = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/artifacts/{cid}",
+                    headers={"X-Vault-Token": "pytest-vault-secret-2026"},
+                    method="DELETE",
+                )
+                urllib.request.urlopen(req_del, timeout=5)
+            except Exception:
+                pass
+        proc.terminate()
+        proc.wait(timeout=5)
+
+
 if __name__ == "__main__":
     import pytest
 
