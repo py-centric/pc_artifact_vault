@@ -512,15 +512,32 @@ function fmtDate(int $ts): string
 {
     return date('Y-m-d H:i', $ts);
 }
+
+function platformIcon(string $platform, string $format): string
+{
+    return match (strtolower($platform)) {
+        'android' => 'AND',
+        'linux' => 'LNX',
+        'windows' => 'WIN',
+        'macos' => 'MAC',
+        default => strtoupper(substr($format, 0, 4)),
+    };
+}
+
+function channelBadge(string $channel): string
+{
+    $c = htmlspecialchars(strtolower($channel), ENT_QUOTES, 'UTF-8');
+    return '<span class="channel-badge channel-' . $c . '">' . htmlspecialchars(strtoupper($channel), ENT_QUOTES, 'UTF-8') . '</span>';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" data-calm="false">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="pc_artifact_vault -- Executive Release & Installer Download Portal">
+    <meta name="description" content="pc_artifact_vault | Executive Release & Installer Download Portal">
     <meta name="theme-color" content="#7C3AED">
-    <title>pc_artifact_vault -- Release Portal</title>
+    <title>pc_artifact_vault | Release Portal</title>
     <style>
 /* ============================================================
    MATERIAL 3 EXPRESSIVE LIQUID GLASS THEME

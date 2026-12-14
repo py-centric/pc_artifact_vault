@@ -142,6 +142,12 @@ def test_ac6_admin_auth_fail_closed_and_bulk_upload(tmp_path: Path) -> None:
             except Exception:
                 time.sleep(0.1)
 
+        with urllib.request.urlopen(f"{base}/", timeout=5) as html_resp:
+            assert html_resp.status == 200
+            rendered = html_resp.read().decode("utf-8", errors="replace")
+            assert "Fatal error" not in rendered and "Uncaught Error" not in rendered
+            assert "</html>" in rendered
+
         # Unauthenticated bulk upload -> 401
         req_unauth = urllib.request.Request(f"{base}/api/artifacts/bulk-upload", data=b"", method="POST")
         try:
