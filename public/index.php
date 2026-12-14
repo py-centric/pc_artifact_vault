@@ -732,6 +732,10 @@ html.calm-mode {
     --transition-slow: 0ms;
 }
 
+html[data-calm="true"],
+html[data-calm="true"] *,
+html[data-calm="true"] *::before,
+html[data-calm="true"] *::after,
 html.calm-mode *,
 html.calm-mode *::before,
 html.calm-mode *::after {
@@ -740,6 +744,7 @@ html.calm-mode *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
 }
+html[data-calm="true"] { filter: saturate(0.72) contrast(0.95); }
 
 /* ============================================================
    BASE RESET & TYPOGRAPHY
@@ -797,7 +802,7 @@ a:hover { color: var(--accent-tertiary-hover); text-decoration: underline; }
 /* ============================================================
    LAYOUT
    ============================================================ */
-.app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+.app-shell { display: flex; flex-direction: column; width: 100%; }
 
 /* ---- Top Executive KPI Strip ---- */
 .kpi-strip {
