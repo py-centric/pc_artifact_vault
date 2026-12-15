@@ -1385,7 +1385,7 @@ document.documentElement.dataset.calm = localStorage.getItem('pycentric_calm_mod
    ============================================================ -->
 <script>
 function showInstallSnippet(artifactId) {
-    const card = document.querySelector(`.artifact-card[data-id="${CSS.escape(artifactId)}"]`);
+    const card = document.querySelector(`.artifact-card[data-id="${CSS.escape(artifactId)}"], .artifact-table-row[data-id="${CSS.escape(artifactId)}"]`);
     if (!card) return;
     const app = card.dataset.app || 'app';
     const ver = card.dataset.version || '0.1.0';
@@ -1404,13 +1404,19 @@ function showInstallSnippet(artifactId) {
     const code = document.getElementById('snippetModalCode');
     if (title) title.textContent = `Install Snippet: ${app} v${ver} (${fmt.toUpperCase()})`;
     if (code) code.textContent = snippet;
-    if (modal) modal.style.display = 'flex';
+    if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+    }
 }
 window.showInstallSnippet = showInstallSnippet;
 
 function closeInstallSnippet() {
     const modal = document.getElementById('installSnippetModal');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+    }
 }
 window.closeInstallSnippet = closeInstallSnippet;
 
